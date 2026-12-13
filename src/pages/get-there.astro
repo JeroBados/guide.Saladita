@@ -1,4 +1,5 @@
 ---
+import { withBase } from '../utils/base';
 import Base from '../layouts/Base.astro';
 import Footer from '../components/Footer.astro';
 import { buildWhatsAppUrl } from '../utils/wa';
@@ -22,7 +23,7 @@ const stayUrl = 'https://lasaladitarentals.com/?utm_source=guide&utm_medium=logi
 >
   <main class="get-there">
     <div class="container get-there__hero">
-      <a class="get-there__back" href="/">← {t['getThere.back']}</a>
+      <a class="get-there__back" href={withBase("/")}>← {t['getThere.back']}</a>
       <h1>{t['getThere.title']}</h1>
       <p class="get-there__intro">{t['getThere.intro']}</p>
     </div>

@@ -1,4 +1,5 @@
 ---
+import { withBase } from '../utils/base';
 import Brand from './Brand.astro';
 import LangToggle from './LangToggle.astro';
 import Sketch from './Sketch.astro';
@@ -24,7 +25,7 @@ const facts = [
 ---
 
 <header class="topbar container">
-  <a class="topbar__brand" href={lang === 'en' ? '/' : '/es/'} aria-label="Saladita Rentals — guide home">
+  <a class="topbar__brand" href={withBase(lang === 'en' ? '/' : '/es/')} aria-label="Saladita Rentals — guide home">
     <Brand tone="dark" height={26} />
     <span class="topbar__sep" aria-hidden="true"></span>
     <span class="eyebrow">{t['topbar.guide']}</span>
@@ -60,7 +61,7 @@ const facts = [
   <figure class="polaroid hero-fade-in" style="--delay: 2">
     <span class="tape tape--tl" aria-hidden="true"></span>
     <span class="tape tape--br" aria-hidden="true"></span>
-    <img src="/media/hero.jpg" alt={t['hero.photoAlt']} width="1920" height="1080" fetchpriority="high" decoding="async" />
+    <img src={withBase("/media/hero.jpg")} alt={t['hero.photoAlt']} width="1920" height="1080" fetchpriority="high" decoding="async" />
     <figcaption class="hand">{t['hero.caption']}</figcaption>
   </figure>
 

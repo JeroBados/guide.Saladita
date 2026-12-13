@@ -159,6 +159,7 @@ const surflineUrl = 'https://www.surfline.com/surf-report/la-saladita/584204204e
 </section>
 
 <script>
+  import { withBase } from '../utils/base';
   import {
     compass,
     detailForDay,
@@ -169,7 +170,7 @@ const surflineUrl = 'https://www.surfline.com/surf-report/la-saladita/584204204e
   } from '../utils/week-forecast';
 
   async function loadWeek(): Promise<WeekPayload> {
-    const urls = ['/api/week-forecast.php', '/data/week-forecast.json'];
+    const urls = [withBase('/api/week-forecast.php'), withBase('/data/week-forecast.json')];
     for (const url of urls) {
       try {
         const res = await fetch(url, { cache: 'no-cache' });

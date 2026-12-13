@@ -1,18 +1,20 @@
+import { SITE, withBase } from './base';
 import places from '../data/places.json';
 import spots from '../data/surf-spots.json';
 import { contentDateModified } from './meta';
 
-const site = 'https://guide.lasaladitarentals.com';
+const site = `${SITE}${withBase('')}`;
 
 export function buildJsonLd(lang: 'en' | 'es') {
-  const pageUrl = lang === 'en' ? `${site}/` : `${site}/es/`;
+  const pageUrl = lang === 'en' ? site : `${site}/es`;
   const org = {
     '@type': 'Organization',
-    '@id': 'https://lasaladitarentals.com/#org',
+    // The same node the main site declares, so Google reads one business.
+    '@id': `${SITE}/#organization`,
     name: 'Saladita Rentals',
-    url: 'https://lasaladitarentals.com',
-    logo: `${site}/logo.png`,
-    sameAs: ['https://instagram.com/saladitarentals'],
+    url: `${SITE}/`,
+    logo: `${SITE}/icon.png`,
+    sameAs: ['https://g.page/r/CYqtyrmCETElEBM', 'https://www.instagram.com/saladita_rentals/'],
   };
 
   const destination = {

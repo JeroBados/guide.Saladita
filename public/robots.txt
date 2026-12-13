@@ -4,4 +4,4 @@ Allow: /
 Disallow: /secrets
 Disallow: /es/secrets
 
-Sitemap: https://guide.lasaladitarentals.com/sitemap-index.xml
+Sitemap: https://lasaladitarentals.com/guide/sitemap-index.xml

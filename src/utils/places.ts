@@ -1,3 +1,4 @@
+import { withBase } from './base';
 import places from '../data/places.json';
 import type { Lang } from './i18n';
 import type { MapPlace, Place } from '../types/place';
@@ -64,7 +65,7 @@ export function getMapPlaces(
       chip: place.chip,
       name: place.name,
       badge: place.badge[lang],
-      image: `/media/places/${place.id}.jpg`,
+      image: withBase(`/media/places/${place.id}.jpg`),
       ctaType: place.cta.type,
       ctaUrl: getCtaUrl(place, lang),
       directionsLabel: labels.directions,

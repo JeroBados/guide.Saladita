@@ -1,11 +1,12 @@
 ---
+import { withBase } from '../utils/base';
 interface Props {
   tone?: 'dark' | 'light';
   height?: number;
 }
 const { tone = 'dark', height = 26 } = Astro.props;
-const words = tone === 'dark' ? '/brand/words_espresso.svg' : '/brand/words_crema.svg';
-const snail = tone === 'dark' ? '/brand/car_terra.svg' : '/brand/car_sol.svg';
+const words = withBase(tone === 'dark' ? '/brand/words_espresso.svg' : '/brand/words_crema.svg');
+const snail = withBase(tone === 'dark' ? '/brand/car_terra.svg' : '/brand/car_sol.svg');
 const width = Math.round((height * 360.6) / 52);
 ---
 <span class="brand" style={`width:${width}px;height:${height}px`}>
