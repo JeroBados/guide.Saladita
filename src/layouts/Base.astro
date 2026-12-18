@@ -51,9 +51,28 @@ const enUrl = new URL(withBase(enPath), site).href;
 const esUrl = new URL(withBase(esPath), site).href;
 
 const jsonLd = buildJsonLd(lang);
-// Set the real GA4 id here; the tag is skipped while it is a placeholder.
-const gaId = 'G-XXXXXXXXXX';
-const gaEnabled = !gaId.includes('XXXX');
+// Google Analytics 4: the same property as lasaladitarentals.com, so the
+// guide under /guide and the site count as one visit. Same consent defaults
+// as the site: ads signals off; analytics waits for consent in the EEA, UK
+// and Switzerland. The tag only reports from the real domain, never from
+// local or a preview. It runs once: page changes through the ClientRouter
+// are history changes, which GA4's enhanced measurement already counts.
+const gaId = 'G-NXFV5GWT37';
+const gaEnabled = /^G-[A-Z0-9]+$/.test(gaId);
+const consentRegions = ['AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR', 'DE', 'GR', 'HU', 'IE', 'IT', 'LV', 'LT', 'LU', 'MT', 'NL', 'PL', 'PT', 'RO', 'SK', 'SI', 'ES', 'SE', 'IS', 'LI', 'NO', 'GB', 'CH'];
+const gaInline = [
+  "if (!window.gtag && /(^|\\.)lasaladitarentals\\.com$/.test(location.hostname)) {",
+  "window.dataLayer = window.dataLayer || [];",
+  "window.gtag = function () { window.dataLayer.push(arguments); };",
+  "window.gtag('consent', 'default', {ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'granted'});",
+  `window.gtag('consent', 'default', {ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'denied', region: ${JSON.stringify(consentRegions)}});`,
+  "window.gtag('js', new Date());",
+  `window.gtag('config', ${JSON.stringify(gaId)});`,
+  "var s = document.createElement('script'); s.async = true;",
+  `s.src = 'https://www.googletagmanager.com/gtag/js?id=${gaId}';`,
+  "document.head.appendChild(s);",
+  "}",
+].join('\n');
 const showFloatingWa = floatingWaMessage && floatingWaLabel;
 ---
 
@@ -94,15 +113,7 @@ const showFloatingWa = floatingWaMessage && floatingWaLabel;
     {
       gaEnabled && (
         <>
-          <script is:inline define:vars={{ gaId }}>
-            window.dataLayer = window.dataLayer || [];
-            function gtag() {
-              dataLayer.push(arguments);
-            }
-            gtag('js', new Date());
-            gtag('config', gaId);
-          </script>
-          <script async src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`} />
+          <script is:inline set:html={gaInline} />
         </>
       )
     }
