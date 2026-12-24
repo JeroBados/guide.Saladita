@@ -1,4 +1,5 @@
 ---
+import { withBase } from '../utils/base';
 import Brand from './Brand.astro';
 import type { Lang } from '../utils/i18n';
 import { getTranslations } from '../utils/i18n';
@@ -12,9 +13,9 @@ interface Props {
 const { lang, shareLabel, tagline } = Astro.props;
 const t = getTranslations(lang);
 const whatsapp = 'https://wa.me/525611073849';
-const instagram = 'https://instagram.com/saladitarentals';
+const instagram = 'https://www.instagram.com/saladita_rentals/';
 const email = 'mailto:hello@lasaladitarentals.com';
-const getThere = lang === 'es' ? '/es/como-llegar' : '/get-there';
+const getThere = withBase(lang === 'es' ? '/es/como-llegar' : '/get-there');
 const housesUrl =
   lang === 'es'
     ? 'https://lasaladitarentals.com/es?utm_source=guide&utm_medium=footer'

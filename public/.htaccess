@@ -1,13 +1,33 @@
-# Hostinger static guide — keep DirectoryIndex so an empty listing never 403s
-# the homepage after a bad FTP sync.
+# The guide, as it lives on Hostinger: public_html/guide/ on
+# guide.lasaladitarentals.com. Visitors never see this host: the main site
+# answers lasaladitarentals.com/guide/... by reading these files through a
+# proxy. Any redirect from here would carry this host's name and take the
+# visitor off the main domain, so folders are answered in place.
 DirectoryIndex index.html index.php
 Options -Indexes
+DirectorySlash Off
 
 <IfModule mod_rewrite.c>
   RewriteEngine On
-  RewriteCond %{REQUEST_FILENAME} -f [OR]
+  RewriteBase /guide/
+
+
+  # A page is a folder with an index.html: serve it with or without the
+  # trailing slash, never redirect to add one.
   RewriteCond %{REQUEST_FILENAME} -d
+  RewriteCond %{REQUEST_FILENAME}/index.html -f
+  RewriteRule ^(.+?)/?$ $1/index.html [L]
+
+  RewriteCond %{REQUEST_FILENAME} -f
   RewriteRule ^ - [L]
+
   RewriteCond %{REQUEST_FILENAME}.html -f
-  RewriteRule ^(.*)$ $1.html [L]
+  RewriteRule ^(.+)$ $1.html [L]
+</IfModule>
+
+<IfModule mod_headers.c>
+  # Built files carry a hash in their name: they never change.
+  <FilesMatch "\.(js|css|woff2?)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
 </IfModule>

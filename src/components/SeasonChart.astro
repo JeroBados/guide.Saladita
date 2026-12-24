@@ -159,6 +159,7 @@ const payload = {
 </div>
 
 <script>
+  import { withBase } from '../utils/base';
   type SeasonPayload = {
     months: { i: number; name: string; height: number; waves: number; crowd: number }[];
     labels: { now: string; level: string[]; crowd: string[] };
@@ -216,7 +217,7 @@ const payload = {
     const payload = JSON.parse(root.dataset.payload || '{}') as SeasonPayload;
 
     try {
-      const res = await fetch('/data/season-heights.json', { cache: 'no-cache' });
+      const res = await fetch(withBase('/data/season-heights.json'), { cache: 'no-cache' });
       if (res.ok) {
         const live = (await res.json()) as { heights?: number[]; climate?: number[] };
         if (live.heights?.length === 12 && live.climate?.length === 12) {

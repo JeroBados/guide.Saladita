@@ -14,10 +14,16 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm ci && npm run build
+      - run: npm ci && npm run build && node scripts/stage-deploy.mjs
 
       # Sync only — never wipe the remote first. dangerous-clean-slate emptied the
       # subdomain (Hostinger 403) when a later FTP step failed mid-upload.
+      #
+      # state-name: a new sync record for the /guide layout (Dec 2026). With the
+      # old one, the action would delete every root file it uploaded before,
+      # which is the guide people read today, in the same run that uploads the
+      # new one. A fresh record deletes nothing; the old root files stay behind
+      # the 301s and are harmless.
       #
       # If uploads succeed but guide.lasaladitarentals.com stays 403/404, the FTP
       # account is not pointing at the subdomain public_html. Fix in hPanel → FTP,
@@ -29,8 +35,9 @@ jobs:
           server: ${{ secrets.FTP_HOST }}
           username: ${{ secrets.FTP_USER }}
           password: ${{ secrets.FTP_PASS }}
-          local-dir: ./dist/
+          local-dir: ./deploy/
           dangerous-clean-slate: false
+          state-name: .ftp-deploy-sync-state-guide.json
           timeout: 600000
           protocol: ftps
         continue-on-error: true
@@ -43,8 +50,9 @@ jobs:
           server: ${{ secrets.FTP_HOST }}
           username: ${{ secrets.FTP_USER }}
           password: ${{ secrets.FTP_PASS }}
-          local-dir: ./dist/
+          local-dir: ./deploy/
           dangerous-clean-slate: false
+          state-name: .ftp-deploy-sync-state-guide.json
           timeout: 600000
           protocol: ftp
         continue-on-error: true
@@ -57,8 +65,9 @@ jobs:
           server: ${{ secrets.FTP_HOST }}
           username: ${{ secrets.FTP_USER }}
           password: ${{ secrets.FTP_PASS }}
-          local-dir: ./dist/
+          local-dir: ./deploy/
           dangerous-clean-slate: false
+          state-name: .ftp-deploy-sync-state-guide.json
           timeout: 600000
           protocol: ftps
 
@@ -66,10 +75,11 @@ jobs:
         run: |
           set -e
           sleep 8
-          code=$(curl -sS -A 'Mozilla/5.0' -o /tmp/live.html -w '%{http_code}' 'https://guide.lasaladitarentals.com/index.html')
-          echo "index.html → HTTP $code"
+          # The files lasaladitarentals.com/guide reads through its proxy.
+          code=$(curl -sS -A 'Mozilla/5.0' -o /tmp/live.html -w '%{http_code}' 'https://guide.lasaladitarentals.com/guide/index.html')
+          echo "guide/index.html → HTTP $code"
           if [ "$code" != "200" ]; then
-            echo "::error::Hostinger still not serving the guide (HTTP $code)."
+            echo "::error::Hostinger is not serving the guide under /guide/ (HTTP $code)."
             echo "FTP may be writing to a folder that is not the subdomain document root."
             echo "In hPanel → Websites → guide.lasaladitarentals.com → confirm document root,"
             echo "then hPanel → FTP: point the deploy account at that same folder and re-run."
@@ -77,4 +87,21 @@ jobs:
             exit 1
           fi
           grep -E 'Best morning|data-season-chart|Saladita Rentals' /tmp/live.html >/dev/null
+          if [ -f deploy/.htaccess ]; then
+            # Every old address on the subdomain sends people to the main site.
+            location=$(curl -sS -A 'Mozilla/5.0' -o /dev/null -w '%{http_code} %{redirect_url}' 'https://guide.lasaladitarentals.com/get-there')
+            echo "old /get-there → $location"
+            case "$location" in
+              "301 https://lasaladitarentals.com/guide/get-there") ;;
+              *) echo "::error::The old guide addresses do not redirect to lasaladitarentals.com/guide."; exit 1 ;;
+            esac
+          else
+            # First step: the guide people read today still answers.
+            old=$(curl -sS -A 'Mozilla/5.0' -o /dev/null -w '%{http_code}' 'https://guide.lasaladitarentals.com/')
+            echo "old guide / → HTTP $old"
+            if [ "$old" != "200" ]; then
+              echo "::error::The current guide at guide.lasaladitarentals.com stopped answering."
+              exit 1
+            fi
+          fi
           echo "Live guide OK"
