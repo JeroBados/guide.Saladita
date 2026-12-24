@@ -1,0 +1,17 @@
+# guide.lasaladitarentals.com moved to lasaladitarentals.com/guide (Dec 2026),
+# so its search ranking adds to the domain where people book.
+#
+# Every old address goes to the same page there, permanently (301):
+#   /                -> lasaladitarentals.com/guide
+#   /es/como-llegar  -> lasaladitarentals.com/guide/es/como-llegar
+# /guide/ stays: it is what lasaladitarentals.com/guide reads through its proxy.
+# /.well-known/ stays: Hostinger renews the certificate through it.
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteRule ^\.well-known/ - [L]
+  RewriteRule ^guide(/|$) - [L]
+  RewriteRule ^$ https://lasaladitarentals.com/guide [R=301,L]
+  RewriteRule ^(.*?)/?$ https://lasaladitarentals.com/guide/$1 [R=301,L]
+</IfModule>
