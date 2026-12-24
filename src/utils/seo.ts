@@ -23,8 +23,8 @@ export function buildJsonLd(lang: 'en' | 'es') {
     name: 'La Saladita',
     description:
       lang === 'en'
-        ? 'A growing surf town in Guerrero, Mexico, with one of the longest left-hand waves in Mexico and an international crowd. About 45 minutes from Zihuatanejo airport (ZIH).'
-        : 'Pueblo surfero en crecimiento en Guerrero, México, con una de las izquierdas más largas de México y turismo internacional. A unos 45 minutos del aeropuerto de Zihuatanejo (ZIH).',
+        ? 'A growing surf town in Guerrero, Mexico, with one of the longest left-hand waves in Mexico and an international crowd. About 40 minutes from Zihuatanejo airport (ZIH).'
+        : 'Pueblo surfero en crecimiento en Guerrero, México, con una de las izquierdas más largas de México y turismo internacional. A unos 40 minutos del aeropuerto de Zihuatanejo (ZIH).',
     url: pageUrl,
     geo: { '@type': 'GeoCoordinates', latitude: 17.842, longitude: -101.7686 },
     containedInPlace: { '@type': 'AdministrativeArea', name: 'Guerrero, México' },

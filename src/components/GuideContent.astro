@@ -21,8 +21,8 @@ const { lang, t } = Astro.props;
 const surfSpots = getSurfSpots();
 const experiencesUrl =
   lang === 'es'
-    ? 'https://lasaladitarentals.com/es/experiences?utm_source=guide&utm_medium=tips'
-    : 'https://lasaladitarentals.com/experiences?utm_source=guide&utm_medium=tips';
+    ? 'https://lasaladitarentals.com/es/experiences'
+    : 'https://lasaladitarentals.com/experiences';
 const askUrl = buildWhatsAppUrl(t['ask.message']);
 
 const faqs: { key: string; icon: SketchName }[] = [
